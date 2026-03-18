@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bem Instalado Pro</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* Mesmo estilo do código anterior, mantendo a identidade visual */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Animações Globais */
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInLeft {
+            0% { opacity: 0; transform: translateX(-50px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInRight {
+            0% { opacity: 0; transform: translateX(50px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes scaleIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 10px; }
+
+        /* Tela de Entrada */
+        .entry-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 10% 20%, #1a1a1a, #000);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        .entry-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .entry-card {
+            background: rgba(20,20,20,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid #D4AF37;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.7), 0 0 0 2px #D4AF37 inset;
+            animation: scaleIn 0.8s ease-out;
+        }
+
+        .entry-logo {
+            margin-bottom: 2rem;
+        }
+        .entry-logo i {
+            font-size: 5rem;
+            color: #D4AF37;
+            filter: drop-shadow(0 0 20px #D4AF37);
+            animation: float 3s infinite;
+        }
+        .entry-logo h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #D4AF37, #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .entry-logo span {
+            letter-spacing: 5px;
+            color: #D4AF37;
+        }
+
+        .entry-tabs {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+            background: #222;
+            padding: 0.5rem;
+            border-radius: 50px;
+        }
+        .entry-tab {
+            flex: 1;
+            padding: 0.8rem;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #aaa;
+        }
+        .entry-tab.active {
+            background: #D4AF37;
+            color: #111;
+            box-shadow: 0 0 20px #D4AF37;
+        }
+
+        .entry-form {
+            display: none;
+            text-align: left;
+            animation: fadeInUp 0.5s;
+        }
+        .entry-form.active { display: block; }
+
+        .entry-form input {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            background: #222;
+            border: 2px solid #333;
+            border-radius: 15px;
+            color: #fff;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        .entry-form input:focus {
+            border-color: #D4AF37;
+            outline: none;
+            box-shadow: 0 0 15px #D4AF37;
+        }
+
+        .btn-gold {
+            background: linear-gradient(45deg, #D4AF37, #f5d742);
+            color: #111;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(212,175,55,0.4);
+        }
+        .btn-gold:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(212,175,55,0.6);
+        }
+
+        .plano-card {
+            background: #1a1a1a;
+            border: 2px solid #D4AF37;
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 1.5rem 0;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(212,175,55,0.2);
+        }
+        .plano-preco {
+            font-size: 3rem;
+            color: #D4AF37;
+            font-weight: 700;
+        }
+
+        /* Área PIX */
+        .pix-area {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #333;
+        }
+        .pix-chave {
+            background: #222;
+            padding: 1rem;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 1.2rem;
+            margin: 1rem 0;
+            word-break: break-all;
+            border: 1px dashed #D4AF37;
+        }
+        .pix-status {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        /* Main Content (protegido) - igual ao anterior */
+        .main-content {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s, transform 0.8s;
+            visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .main-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+
+        /* Header */
+        header {
+            background: rgba(17,17,17,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #D4AF37;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logo i {
+            font-size: 2.5rem;
+            color: #D4AF37;
+            filter: drop-shadow(0 0 10px #D4AF37);
+        }
+        .logo-text h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .logo-text span {
+            color: #D4AF37;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .user-info span {
+            color: #D4AF37;
+            font-weight: 600;
+        }
+        .user-info button {
+            background: transparent;
+            border: 2px solid #D4AF37;
+            color: #D4AF37;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .user-info button:hover {
+            background: #D4AF37;
+            color: #111;
+            box-shadow: 0 0 15px #D4AF37;
+        }
+
+        .nav-menu {
+            background: #111;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 0.8rem;
+            border-bottom: 1px solid #333;
+            flex-wrap: wrap;
+        }
+        .nav-menu a {
+            color: #e0e0e0;
+            text-decoration: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 500;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-menu a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,0.2), transparent);
+            transition: 0.5s;
+        }
+        .nav-menu a:hover::before { left: 100%; }
+        .nav-menu a:hover, .nav-menu a.active {
+            background: #D4AF37;
+            color: #111;
+            box-shadow: 0 0 20px #D4AF37;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 5%;
+            width: 100%;
+            flex: 1;
+        }
+
+        .page { display: none; animation: fadeInUp 0.5s; }
+        .page.active { display: block; }
+
+        .card {
+            background: rgba(26,26,26,0.9);
+            backdrop-filter: blur(5px);
+            border-radius: 25px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #333;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: scaleIn 0.5s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 50px rgba(0,0,0,0.8), 0 0 0 1px #D4AF37;
+        }
+
+        .gold-text {
+            color: #D4AF37;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        .gold-text::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: #D4AF37;
+            border-radius: 3px;
+        }
+
+        .btn {
+            background: #D4AF37;
+            color: #111;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 2px solid #D4AF37;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 5px 15px rgba(212,175,55,0.3);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #D4AF37;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(212,175,55,0.5);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            background: #222;
+            border: 2px solid #333;
+            border-radius: 15px;
+            color: #fff;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #D4AF37;
+            outline: none;
+            box-shadow: 0 0 15px #D4AF37;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+        }
+        .toast {
+            background: #222;
+            color: #fff;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 5px solid #D4AF37;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            animation: slideInRight 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toast.success { border-left-color: #28a745; }
+        .toast.error { border-left-color: #dc3545; }
+
+        @media (max-width: 768px) {
+            .nav-menu a { padding: 0.4rem 1rem; font-size: 0.9rem; }
+            .card { padding: 1.5rem; }
+            .entry-card { padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Tela de Entrada com PIX -->
+    <div class="entry-screen" id="entryScreen">
+        <div class="entry-card">
+            <div class="entry-logo">
+                <i class="fas fa-paint-roller"></i>
+                <h1>BEM INSTALADO</h1>
+                <span>PRO</span>
+            </div>
+            
+            <div class="entry-tabs">
+                <div class="entry-tab active" onclick="switchEntryTab('login')">Login</div>
+                <div class="entry-tab" onclick="switchEntryTab('assinar')">Assinar</div>
+            </div>
+
+            <!-- Login -->
+            <div id="entryLogin" class="entry-form active">
+                <form onsubmit="fazerLoginEntrada(event)">
+                    <label>E-mail (Gmail)</label>
+                    <input type="email" id="loginEmail" required placeholder="seu@gmail.com">
+                    <label>Senha</label>
+                    <input type="password" id="loginSenha" required placeholder="******">
+                    <button type="submit" class="btn-gold">Entrar</button>
+                </form>
+                <p style="text-align:center; margin-top:1rem;"><a href="#" onclick="recuperarSenha()" style="color:#D4AF37;">Esqueceu a senha?</a></p>
+            </div>
+
+            <!-- Assinar com PIX -->
+            <div id="entryAssinar" class="entry-form">
+                <div class="plano-card">
+                    <h3>Plano Mensal</h3>
+                    <div class="plano-preco">R$40</div>
+                    <p>Acesso completo por 30 dias</p>
+                </div>
+                <form onsubmit="assinarEAcessar(event)">
+                    <label>Nome</label>
+                    <input type="text" id="assinarNome" required>
+                    <label>E-mail (Gmail)</label>
+                    <input type="email" id="assinarEmail" required placeholder="seu@gmail.com">
+                    <label>Telefone</label>
+                    <input type="text" id="assinarTelefone" required>
+                    <button type="submit" class="btn-gold">Continuar</button>
+                </form>
+
+                <!-- Área PIX (aparece após preenchimento) -->
+                <div id="pixContainer" class="pix-area" style="display: none;">
+                    <p style="color:#D4AF37;">Pague via PIX</p>
+                    <div class="pix-chave" id="pixChave">carregando...</div>
+                    <button class="btn-outline" onclick="copiarChavePix()"><i class="fas fa-copy"></i> Copiar chave</button>
+                    <p class="pix-status" id="pixStatus">Após o pagamento, clique em "Já paguei" para ativar.</p>
+                    <button class="btn-gold" onclick="confirmarPagamento()" style="margin-top:1rem;">Já paguei</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal (somente para assinantes) -->
+    <div class="main-content" id="mainContent">
+        <header>
+            <div class="logo">
+                <i class="fas fa-paint-roller"></i>
+                <div class="logo-text">
+                    <h1>BEM INSTALADO</h1>
+                    <span>PRO</span>
+                </div>
+            </div>
+            <div class="user-info" id="userInfo">
+                <span id="instaladorNome">Carregando...</span>
+                <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </header>
+
+        <div class="nav-menu" id="navMenu">
+            <a href="#" onclick="showPage('dashboard')" class="active" id="link-dashboard">Dashboard</a>
+            <a href="#" onclick="showPage('clientes')" id="link-clientes">Clientes</a>
+            <a href="#" onclick="showPage('orcamentos')" id="link-orcamentos">Orçamentos</a>
+            <a href="#" onclick="showPage('agenda')" id="link-agenda">Agenda</a>
+            <a href="#" onclick="showPage('perfil')" id="link-perfil">Perfil</a>
+        </div>
+
+        <div class="container">
+            <!-- DASHBOARD (mesmo do código anterior) -->
+            <div id="dashboardPage" class="page active">
+                <h2 class="gold-text">📊 Dashboard</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                    <div class="card">
+                        <i class="fas fa-file-invoice" style="font-size:2rem; color:#D4AF37;"></i>
+                        <h3 style="margin:1rem 0;">Orçamentos hoje</h3>
+                        <p style="font-size:3rem;" id="hojeCount">0</p>
+                    </div>
+                    <div class="card">
+                        <i class="fas fa-calendar-check" style="font-size:2rem; color:#D4AF37;"></i>
+                        <h3 style="margin:1rem 0;">Agendamentos hoje</h3>
+                        <p style="font-size:3rem;" id="agendaHojeCount">0</p>
+                    </div>
+                    <div class="card">
+                        <i class="fas fa-check-circle" style="font-size:2rem; color:#D4AF37;"></i>
+                        <h3 style="margin:1rem 0;">Aprovados</h3>
+                        <p style="font-size:3rem;" id="aprovadosCount">0</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Orçamentos por mês</h3>
+                    <canvas id="graficoOrcamentos" style="max-height:300px;"></canvas>
+                </div>
+                <div class="card">
+                    <h3>Próximos agendamentos</h3>
+                    <div id="proximosAgendamentos"></div>
+                </div>
+            </div>
+
+            <!-- CLIENTES (idêntico ao anterior, por economia de espaço manteremos o conteúdo original) -->
+            <div id="clientesPage" class="page">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2 class="gold-text">👥 Clientes</h2>
+                    <button class="btn" onclick="mostrarFormCliente()"><i class="fas fa-plus"></i> Novo</button>
+                </div>
+                <div class="card" id="formCliente" style="display: none;">
+                    <h3>Cadastrar Cliente</h3>
+                    <form onsubmit="salvarCliente(event)">
+                        <input type="hidden" id="clienteId">
+                        <label>Nome</label>
+                        <input type="text" id="clienteNome" required>
+                        <label>Telefone</label>
+                        <input type="text" id="clienteTelefone" required>
+                        <label>Endereço completo</label>
+                        <input type="text" id="clienteEndereco" required>
+                        <label>Bairro</label>
+                        <input type="text" id="clienteBairro" required>
+                        <label>Cidade</label>
+                        <input type="text" id="clienteCidade" required>
+                        <label>Complemento</label>
+                        <input type="text" id="clienteComplemento">
+                        <label>Observações</label>
+                        <textarea id="clienteObs"></textarea>
+                        <button type="submit" class="btn">Salvar</button>
+                        <button type="button" class="btn-outline" onclick="cancelarFormCliente()">Cancelar</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <table style="width:100%; border-collapse: collapse;">
+                        <thead><tr style="color:#D4AF37;"><th>Nome</th><th>Telefone</th><th>Cidade</th><th>Ações</th></tr></thead>
+                        <tbody id="tabelaClientes"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ORÇAMENTOS -->
+            <div id="orcamentosPage" class="page">
+                <div style="display: flex; justify-content: space-between;">
+                    <h2 class="gold-text">💰 Orçamentos</h2>
+                    <button class="btn" onclick="novoOrcamento()"><i class="fas fa-plus"></i> Novo</button>
+                </div>
+                <div class="card" id="formOrcamento" style="display: none;">
+                    <h3 id="orcamentoTitle">Novo Orçamento</h3>
+                    <form onsubmit="salvarOrcamento(event)">
+                        <input type="hidden" id="orcamentoId">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                            <div>
+                                <label>Cliente</label>
+                                <select id="orcamentoCliente" required></select>
+                            </div>
+                            <div>
+                                <label>Data</label>
+                                <input type="date" id="orcamentoData" required>
+                            </div>
+                        </div>
+                        <h4>Ambientes</h4>
+                        <div id="ambientesContainer"></div>
+                        <button type="button" class="btn-outline" onclick="adicionarAmbiente()">+ Adicionar</button>
+                        <div style="margin:1rem 0;">
+                            <label><input type="checkbox" id="incluirRemocao" onchange="toggleRemocao()"> Incluir remoção</label>
+                        </div>
+                        <div id="camposRemocao" style="display:none;">
+                            <label>Rolos remoção</label>
+                            <input type="number" id="rolosRemocao" value="0" min="0">
+                            <label>Valor por rolo removido</label>
+                            <input type="number" id="valorRemocao" step="0.01" value="0">
+                        </div>
+                        <label>Valor por rolo instalado</label>
+                        <input type="number" id="valorPorRolo" step="0.01" required>
+                        <div style="background:#222; padding:1rem; border-radius:10px;">
+                            <p>Rolos: <span id="totalRolos">0</span></p>
+                            <p>Instalação: R$ <span id="totalInstalacao">0.00</span></p>
+                            <p>Remoção: R$ <span id="totalRemocaoCalc">0.00</span></p>
+                            <p><strong>Total: R$ <span id="totalGeral">0.00</span></strong></p>
+                        </div>
+                        <button type="submit" class="btn">Salvar</button>
+                        <button type="button" class="btn-outline" onclick="cancelarOrcamento()">Cancelar</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <table style="width:100%;">
+                        <thead><tr style="color:#D4AF37;"><th>Cliente</th><th>Data</th><th>Total</th><th>Status</th><th>Ações</th></tr></thead>
+                        <tbody id="tabelaOrcamentos"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- AGENDA -->
+            <div id="agendaPage" class="page">
+                <h2 class="gold-text">📅 Agenda</h2>
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items:center; margin-bottom:1rem;">
+                        <button class="btn-outline" onclick="mudarMes(-1)">←</button>
+                        <span id="mesAno" style="font-size:1.5rem;"></span>
+                        <button class="btn-outline" onclick="mudarMes(1)">→</button>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:0.5rem;" id="calendario"></div>
+                </div>
+                <div class="card" id="eventosDia" style="display:none;">
+                    <h3 id="dataSelecionada"></h3>
+                    <div id="listaEventosDia"></div>
+                </div>
+            </div>
+
+            <!-- PERFIL -->
+            <div id="perfilPage" class="page">
+                <h2 class="gold-text">⚙️ Perfil</h2>
+                <div class="card">
+                    <form onsubmit="atualizarPerfil(event)">
+                        <label>Nome</label>
+                        <input type="text" id="perfilNome" required>
+                        <label>E-mail</label>
+                        <input type="email" id="perfilEmail" required>
+                        <label>Telefone</label>
+                        <input type="text" id="perfilTelefone" required>
+                        <label>Logo (clique para upload)</label>
+                        <input type="file" id="perfilLogoUpload" accept="image/*" onchange="previewLogo(event)">
+                        <div id="logoPreview" style="margin-bottom:1rem; text-align:center;">
+                            <img id="logoPreviewImg" src="" style="max-width:150px; max-height:150px; border-radius:10px; display:none;">
+                        </div>
+                        <label>Valor padrão/rolo</label>
+                        <input type="number" id="perfilValorRolo" step="0.01">
+                        <label>Valor padrão remoção</label>
+                        <input type="number" id="perfilValorRemocao" step="0.01">
+                        <label>Observações padrão</label>
+                        <textarea id="perfilObs" rows="3"></textarea>
+                        <label>Cidade</label>
+                        <input type="text" id="perfilCidade">
+                        <button type="submit" class="btn">Salvar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DADOS ====================
+        let instaladores = JSON.parse(localStorage.getItem('instaladores')) || [];
+        let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+        let orcamentos = JSON.parse(localStorage.getItem('orcamentos')) || [];
+        let agendamentos = JSON.parse(localStorage.getItem('agendamentos')) || [];
+        let sessao = JSON.parse(localStorage.getItem('sessao')) || null;
+
+        // Instalador padrão para teste (assinante)
+        if (instaladores.length === 0) {
+            instaladores.push({
+                email: 'instalador@gmail.com',
+                senha: '123',
+                nome: 'João Instalador',
+                telefone: '11999999999',
+                logo: '',
+                valorRoloPadrao: 45,
+                valorRemocaoPadrao: 20,
+                obsPadrao: 'Orçamento válido por 7 dias.',
+                cidade: 'São Paulo',
+                assinante: true // já é assinante
+            });
+            localStorage.setItem('instaladores', JSON.stringify(instaladores));
+        }
+
+        function salvarDados() {
+            localStorage.setItem('instaladores', JSON.stringify(instaladores));
+            localStorage.setItem('clientes', JSON.stringify(clientes));
+            localStorage.setItem('orcamentos', JSON.stringify(orcamentos));
+            localStorage.setItem('agendamentos', JSON.stringify(agendamentos));
+            localStorage.setItem('sessao', JSON.stringify(sessao));
+        }
+
+        function mostrarToast(mensagem, tipo = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${tipo}`;
+            toast.innerHTML = `<i class="fas ${tipo === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${mensagem}`;
+            document.getElementById('toastContainer').appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ==================== TELA DE ENTRADA ====================
+        function switchEntryTab(tab) {
+            document.querySelectorAll('.entry-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.entry-form').forEach(f => f.classList.remove('active'));
+            if (tab === 'login') {
+                document.querySelector('.entry-tab').classList.add('active');
+                document.getElementById('entryLogin').classList.add('active');
+            } else {
+                document.querySelectorAll('.entry-tab')[1].classList.add('active');
+                document.getElementById('entryAssinar').classList.add('active');
+            }
+        }
+
+        // Login: verifica se é assinante
+        function fazerLoginEntrada(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const senha = document.getElementById('loginSenha').value;
+            const instalador = instaladores.find(i => i.email === email && i.senha === senha);
+            if (instalador) {
+                if (!instalador.assinante) {
+                    mostrarToast('Este usuário não é assinante. Assine o plano.', 'error');
+                    return;
+                }
+                sessao = { ...instalador };
+                delete sessao.senha;
+                salvarDados();
+                entrarNoSistema();
+                mostrarToast('Login realizado com sucesso!');
+            } else {
+                mostrarToast('E-mail ou senha inválidos', 'error');
+            }
+        }
+
+        // Assinar: cria usuário não assinante e mostra PIX
+        function assinarEAcessar(e) {
+            e.preventDefault();
+            const nome = document.getElementById('assinarNome').value;
+            const email = document.getElementById('assinarEmail').value;
+            const telefone = document.getElementById('assinarTelefone').value;
+            if (!nome || !email || !telefone) {
+                mostrarToast('Preencha todos os campos', 'error');
+                return;
+            }
+            // Cria usuário, mas ainda não é assinante
+            let novo = {
+                email,
+                senha: '123', // senha padrão, poderia ser gerada
+                nome,
+                telefone,
+                logo: '',
+                valorRoloPadrao: 45,
+                valorRemocaoPadrao: 20,
+                obsPadrao: '',
+                cidade: '',
+                assinante: false
+            };
+            // Verifica se já existe
+            if (instaladores.find(i => i.email === email)) {
+                mostrarToast('E-mail já cadastrado. Faça login.', 'error');
+                return;
+            }
+            instaladores.push(novo);
+            localStorage.setItem('instaladores', JSON.stringify(instaladores));
+
+            // Gera chave PIX aleatória
+            const pixKey = 'beminstalado' + Date.now() + '@pix';
+            document.getElementById('pixChave').innerText = pixKey;
+            document.getElementById('pixContainer').style.display = 'block';
+            // Armazena email temporário para ativar depois
+            sessionStorage.setItem('pixEmail', email);
+            mostrarToast('Quase lá! Pague o PIX para ativar.', 'success');
+        }
+
+        function copiarChavePix() {
+            const chave = document.getElementById('pixChave').innerText;
+            navigator.clipboard.writeText(chave);
+            mostrarToast('Chave PIX copiada!', 'success');
+        }
+
+        function confirmarPagamento() {
+            const email = sessionStorage.getItem('pixEmail');
+            if (!email) {
+                mostrarToast('Erro: nenhum pagamento pendente.', 'error');
+                return;
+            }
+            const instalador = instaladores.find(i => i.email === email);
+            if (instalador) {
+                instalador.assinante = true;
+                localStorage.setItem('instaladores', JSON.stringify(instaladores));
+                sessionStorage.removeItem('pixEmail');
+                // Faz login automático
+                sessao = { ...instalador };
+                delete sessao.senha;
+                salvarDados();
+                entrarNoSistema();
+                mostrarToast('Pagamento confirmado! Bem-vindo.', 'success');
+            } else {
+                mostrarToast('Usuário não encontrado.', 'error');
+            }
+        }
+
+        function recuperarSenha() {
+            mostrarToast('Função de recuperação simulada. Use instalador@gmail.com', 'success');
+        }
+
+        function logout() {
+            sessao = null;
+            localStorage.removeItem('sessao');
+            document.getElementById('entryScreen').classList.remove('hidden');
+            document.getElementById('mainContent').classList.remove('visible');
+            mostrarToast('Você saiu do sistema.');
+        }
+
+        function entrarNoSistema() {
+            document.getElementById('entryScreen').classList.add('hidden');
+            document.getElementById('mainContent').classList.add('visible');
+            if (sessao) {
+                atualizarInterface();
+                carregarDashboard();
+                carregarGrafico();
+            }
+        }
+
+        function atualizarInterface() {
+            if (sessao) document.getElementById('instaladorNome').innerText = sessao.nome;
+        }
+
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(page + 'Page').classList.add('active');
+            document.querySelectorAll('.nav-menu a').forEach(a => a.classList.remove('active'));
+            document.getElementById('link-' + page).classList.add('active');
+            if (page === 'dashboard') { carregarDashboard(); carregarGrafico(); }
+            if (page === 'clientes') carregarClientes();
+            if (page === 'orcamentos') carregarOrcamentos();
+            if (page === 'agenda') carregarAgenda();
+            if (page === 'perfil') carregarPerfil();
+        }
+
+        // ==================== DASHBOARD ====================
+        function carregarDashboard() {
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById('hojeCount').innerText = orcamentos.filter(o => o.data === hoje && o.instalador === sessao.email).length;
+            document.getElementById('agendaHojeCount').innerText = agendamentos.filter(a => a.data === hoje && a.instalador === sessao.email).length;
+            document.getElementById('aprovadosCount').innerText = orcamentos.filter(o => o.status === 'aprovado' && o.instalador === sessao.email).length;
+
+            const proximos = agendamentos.filter(a => a.data >= hoje && a.instalador === sessao.email).sort((a,b)=>a.data.localeCompare(b.data)).slice(0,5);
+            let html = '';
+            if (proximos.length === 0) html = '<p>Nenhum agendamento futuro.</p>';
+            else proximos.forEach(a => {
+                const cliente = clientes.find(c => c.id === a.clienteId) || { nome: 'Cliente' };
+                html += `<p><strong>${a.data}</strong> - ${cliente.nome} às ${a.horario || '--'}</p>`;
+            });
+            document.getElementById('proximosAgendamentos').innerHTML = html;
+        }
+
+        function carregarGrafico() {
+            const ctx = document.getElementById('graficoOrcamentos')?.getContext('2d');
+            if (!ctx) return;
+            // Destroi gráfico anterior se existir
+            if (window.meuGrafico) window.meuGrafico.destroy();
+            const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+            const dados = new Array(12).fill(0);
+            orcamentos.filter(o => o.instalador === sessao.email).forEach(o => {
+                const mes = new Date(o.data).getMonth();
+                dados[mes]++;
+            });
+            window.meuGrafico = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: meses,
+                    datasets: [{
+                        label: 'Orçamentos',
+                        data: dados,
+                        borderColor: '#D4AF37',
+                        backgroundColor: 'rgba(212,175,55,0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+        }
+
+        // ==================== CLIENTES ====================
+        function carregarClientes() {
+            const lista = clientes.filter(c => c.instalador === sessao.email);
+            let html = '';
+            lista.forEach(c => {
+                html += `<tr>
+                    <td>${c.nome}</td>
+                    <td>${c.telefone}</td>
+                    <td>${c.cidade}</td>
+                    <td>
+                        <button class="btn-outline" onclick="editarCliente('${c.id}')">Editar</button>
+                        <button class="btn-outline" onclick="excluirCliente('${c.id}')">Excluir</button>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById('tabelaClientes').innerHTML = html;
+        }
+
+        function mostrarFormCliente() {
+            document.getElementById('formCliente').style.display = 'block';
+        }
+        function cancelarFormCliente() {
+            document.getElementById('formCliente').style.display = 'none';
+            document.getElementById('clienteId').value = '';
+            document.getElementById('clienteNome').value = '';
+            document.getElementById('clienteTelefone').value = '';
+            document.getElementById('clienteEndereco').value = '';
+            document.getElementById('clienteBairro').value = '';
+            document.getElementById('clienteCidade').value = '';
+            document.getElementById('clienteComplemento').value = '';
+            document.getElementById('clienteObs').value = '';
+        }
+        function salvarCliente(e) {
+            e.preventDefault();
+            const id = document.getElementById('clienteId').value || Date.now().toString();
+            const cliente = {
+                id,
+                instalador: sessao.email,
+                nome: document.getElementById('clienteNome').value,
+                telefone: document.getElementById('clienteTelefone').value,
+                endereco: document.getElementById('clienteEndereco').value,
+                bairro: document.getElementById('clienteBairro').value,
+                cidade: document.getElementById('clienteCidade').value,
+                complemento: document.getElementById('clienteComplemento').value,
+                obs: document.getElementById('clienteObs').value
+            };
+            if (document.getElementById('clienteId').value) {
+                const index = clientes.findIndex(c => c.id === id);
+                clientes[index] = cliente;
+            } else {
+                clientes.push(cliente);
+            }
+            salvarDados();
+            cancelarFormCliente();
+            carregarClientes();
+        }
+        function editarCliente(id) {
+            const c = clientes.find(c => c.id === id);
+            document.getElementById('clienteId').value = c.id;
+            document.getElementById('clienteNome').value = c.nome;
+            document.getElementById('clienteTelefone').value = c.telefone;
+            document.getElementById('clienteEndereco').value = c.endereco;
+            document.getElementById('clienteBairro').value = c.bairro;
+            document.getElementById('clienteCidade').value = c.cidade;
+            document.getElementById('clienteComplemento').value = c.complemento || '';
+            document.getElementById('clienteObs').value = c.obs || '';
+            mostrarFormCliente();
+        }
+        function excluirCliente(id) {
+            if (confirm('Excluir cliente?')) {
+                clientes = clientes.filter(c => c.id !== id);
+                salvarDados();
+                carregarClientes();
+            }
+        }
+
+        // ==================== ORÇAMENTOS ====================
+        function novoOrcamento() {
+            document.getElementById('formOrcamento').style.display = 'block';
+            document.getElementById('orcamentoTitle').innerText = 'Novo Orçamento';
+            document.getElementById('orcamentoId').value = '';
+            document.getElementById('orcamentoData').value = new Date().toISOString().split('T')[0];
+            let options = '<option value="">Selecione</option>';
+            clientes.filter(c => c.instalador === sessao.email).forEach(c => {
+                options += `<option value="${c.id}">${c.nome}</option>`;
+            });
+            document.getElementById('orcamentoCliente').innerHTML = options;
+            document.getElementById('ambientesContainer').innerHTML = '';
+            adicionarAmbiente();
+            document.getElementById('incluirRemocao').checked = false;
+            document.getElementById('camposRemocao').style.display = 'none';
+            document.getElementById('valorPorRolo').value = sessao.valorRoloPadrao || 45;
+            document.getElementById('valorRemocao').value = sessao.valorRemocaoPadrao || 20;
+            calcularTotais();
+        }
+
+        function adicionarAmbiente() {
+            const container = document.getElementById('ambientesContainer');
+            const div = document.createElement('div');
+            div.className = 'ambiente-item';
+            div.style.cssText = 'background:#222; padding:0.8rem; border-radius:8px; margin-bottom:0.5rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:0.5rem; align-items:center;';
+            div.innerHTML = `
+                <input type="text" placeholder="Nome" class="ambiente-nome" value="Ambiente" style="margin-bottom:0;">
+                <input type="number" placeholder="Altura (m)" class="ambiente-altura" step="0.01" value="2.5" onchange="calcularTotais()" style="margin-bottom:0;">
+                <input type="number" placeholder="Largura (m)" class="ambiente-largura" step="0.01" value="3.0" onchange="calcularTotais()" style="margin-bottom:0;">
+                <span class="remove-ambiente" onclick="removerAmbiente(this)" style="color:#D4AF37; cursor:pointer; text-align:right;"><i class="fas fa-trash"></i></span>
+            `;
+            container.appendChild(div);
+            calcularTotais();
+        }
+
+        function removerAmbiente(el) {
+            el.closest('.ambiente-item').remove();
+            calcularTotais();
+        }
+
+        function calcularTotais() {
+            let totalRolos = 0;
+            const ambientes = document.querySelectorAll('.ambiente-item');
+            ambientes.forEach(a => {
+                const altura = parseFloat(a.querySelector('.ambiente-altura').value) || 0;
+                const largura = parseFloat(a.querySelector('.ambiente-largura').value) || 0;
+                const area = altura * largura;
+                totalRolos += Math.ceil(area / 4.5);
+            });
+            document.getElementById('totalRolos').innerText = totalRolos;
+
+            const valorPorRolo = parseFloat(document.getElementById('valorPorRolo').value) || 0;
+            const totalInstalacao = totalRolos * valorPorRolo;
+            document.getElementById('totalInstalacao').innerText = totalInstalacao.toFixed(2);
+
+            const remocaoIncluida = document.getElementById('incluirRemocao').checked;
+            let totalRemocao = 0;
+            if (remocaoIncluida) {
+                const rolosRemocao = parseFloat(document.getElementById('rolosRemocao').value) || 0;
+                const valorRem = parseFloat(document.getElementById('valorRemocao').value) || 0;
+                totalRemocao = rolosRemocao * valorRem;
+            }
+            document.getElementById('totalRemocaoCalc').innerText = totalRemocao.toFixed(2);
+            document.getElementById('totalGeral').innerText = (totalInstalacao + totalRemocao).toFixed(2);
+        }
+
+        function toggleRemocao() {
+            const checked = document.getElementById('incluirRemocao').checked;
+            document.getElementById('camposRemocao').style.display = checked ? 'block' : 'none';
+            calcularTotais();
+        }
+
+        function salvarOrcamento(e) {
+            e.preventDefault();
+            const id = document.getElementById('orcamentoId').value || Date.now().toString();
+            const clienteId = document.getElementById('orcamentoCliente').value;
+            const cliente = clientes.find(c => c.id === clienteId);
+            if (!cliente) return;
+
+            const ambientes = [];
+            document.querySelectorAll('.ambiente-item').forEach(a => {
+                ambientes.push({
+                    nome: a.querySelector('.ambiente-nome').value,
+                    altura: a.querySelector('.ambiente-altura').value,
+                    largura: a.querySelector('.ambiente-largura').value
+                });
+            });
+
+            const totalRolos = parseInt(document.getElementById('totalRolos').innerText);
+            const valorPorRolo = parseFloat(document.getElementById('valorPorRolo').value);
+            const incluirRemocao = document.getElementById('incluirRemocao').checked;
+            const rolosRemocao = incluirRemocao ? parseFloat(document.getElementById('rolosRemocao').value) : 0;
+            const valorRemocao = incluirRemocao ? parseFloat(document.getElementById('valorRemocao').value) : 0;
+
+            const orcamento = {
+                id,
+                instalador: sessao.email,
+                clienteId,
+                clienteNome: cliente.nome,
+                data: document.getElementById('orcamentoData').value,
+                ambientes,
+                totalRolos,
+                valorPorRolo,
+                incluirRemocao,
+                rolosRemocao,
+                valorRemocao,
+                totalInstalacao: totalRolos * valorPorRolo,
+                totalRemocao: rolosRemocao * valorRemocao,
+                totalGeral: (totalRolos * valorPorRolo) + (rolosRemocao * valorRemocao),
+                status: 'aguardando',
+                criadoEm: new Date().toISOString()
+            };
+
+            if (document.getElementById('orcamentoId').value) {
+                const index = orcamentos.findIndex(o => o.id === id);
+                orcamentos[index] = orcamento;
+            } else {
+                orcamentos.push(orcamento);
+            }
+            salvarDados();
+            cancelarOrcamento();
+            carregarOrcamentos();
+        }
+
+        function cancelarOrcamento() {
+            document.getElementById('formOrcamento').style.display = 'none';
+        }
+
+        function carregarOrcamentos() {
+            const lista = orcamentos.filter(o => o.instalador === sessao.email).sort((a,b) => b.data.localeCompare(a.data));
+            let html = '';
+            lista.forEach(o => {
+                html += `<tr>
+                    <td>${o.clienteNome}</td>
+                    <td>${o.data}</td>
+                    <td>R$ ${o.totalGeral.toFixed(2)}</td>
+                    <td><span style="padding:0.2rem 0.8rem; border-radius:20px; background:${o.status==='aprovado'?'#2e7d32':o.status==='aguardando'?'#ff8f00':'#c62828'}; color:#fff;">${o.status}</span></td>
+                    <td>
+                        <button class="btn-outline" onclick="editarOrcamento('${o.id}')">Editar</button>
+                        <button class="btn-outline" onclick="enviarWhatsApp('${o.id}')">WhatsApp</button>
+                        <button class="btn-outline" onclick="gerarPDF('${o.id}')">PDF</button>
+                        <button class="btn-outline" onclick="alterarStatus('${o.id}', 'aprovado')">Aprovar</button>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById('tabelaOrcamentos').innerHTML = html;
+        }
+
+        function editarOrcamento(id) {
+            const o = orcamentos.find(o => o.id === id);
+            novoOrcamento();
+            document.getElementById('orcamentoTitle').innerText = 'Editar Orçamento';
+            document.getElementById('orcamentoId').value = o.id;
+            document.getElementById('orcamentoCliente').value = o.clienteId;
+            document.getElementById('orcamentoData').value = o.data;
+            document.getElementById('ambientesContainer').innerHTML = '';
+            o.ambientes.forEach(amb => {
+                const div = document.createElement('div');
+                div.className = 'ambiente-item';
+                div.style.cssText = 'background:#222; padding:0.8rem; border-radius:8px; margin-bottom:0.5rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:0.5rem; align-items:center;';
+                div.innerHTML = `
+                    <input type="text" class="ambiente-nome" value="${amb.nome}" style="margin-bottom:0;">
+                    <input type="number" class="ambiente-altura" step="0.01" value="${amb.altura}" onchange="calcularTotais()" style="margin-bottom:0;">
+                    <input type="number" class="ambiente-largura" step="0.01" value="${amb.largura}" onchange="calcularTotais()" style="margin-bottom:0;">
+                    <span class="remove-ambiente" onclick="removerAmbiente(this)" style="color:#D4AF37; cursor:pointer; text-align:right;"><i class="fas fa-trash"></i></span>
+                `;
+                document.getElementById('ambientesContainer').appendChild(div);
+            });
+            document.getElementById('incluirRemocao').checked = o.incluirRemocao;
+            document.getElementById('camposRemocao').style.display = o.incluirRemocao ? 'block' : 'none';
+            document.getElementById('rolosRemocao').value = o.rolosRemocao;
+            document.getElementById('valorRemocao').value = o.valorRemocao;
+            document.getElementById('valorPorRolo').value = o.valorPorRolo;
+            calcularTotais();
+        }
+
+        function alterarStatus(id, novoStatus) {
+            const o = orcamentos.find(o => o.id === id);
+            o.status = novoStatus;
+            if (novoStatus === 'aprovado') {
+                const agendamento = {
+                    id: Date.now() + Math.random(),
+                    instalador: sessao.email,
+                    clienteId: o.clienteId,
+                    clienteNome: o.clienteNome,
+                    data: o.data,
+                    horario: '09:00',
+                    status: 'agendado',
+                    observacoes: 'Instalação de papel de parede'
+                };
+                agendamentos.push(agendamento);
+            }
+            salvarDados();
+            carregarOrcamentos();
+        }
+
+        function enviarWhatsApp(id) {
+            const o = orcamentos.find(o => o.id === id);
+            const cliente = clientes.find(c => c.id === o.clienteId);
+            let msg = `Olá ${cliente.nome}, tudo bem?%0A%0A`;
+            msg += `Segue o orçamento da instalação do papel de parede:%0A`;
+            msg += `Endereço: ${cliente.endereco}, ${cliente.bairro} - ${cliente.cidade}%0A%0A`;
+            msg += `Ambientes:%0A`;
+            o.ambientes.forEach(amb => {
+                msg += `• ${amb.nome}: ${amb.altura}m x ${amb.largura}m%0A`;
+            });
+            msg += `%0AQuantidade de rolos: ${o.totalRolos}%0A`;
+            msg += `Instalação: R$ ${o.totalInstalacao.toFixed(2)}%0A`;
+            if (o.incluirRemocao) msg += `Remoção (${o.rolosRemocao} rolos): R$ ${o.totalRemocao.toFixed(2)}%0A`;
+            msg += `Valor total: R$ ${o.totalGeral.toFixed(2)}%0A%0A`;
+            msg += `${sessao.obsPadrao || ''}%0A%0A`;
+            msg += `Atenciosamente,%0A${sessao.nome}`;
+            window.open(`https://wa.me/${cliente.telefone}?text=${msg}`, '_blank');
+        }
+
+        function gerarPDF(id) {
+            const o = orcamentos.find(o => o.id === id);
+            const cliente = clientes.find(c => c.id === o.clienteId);
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFont('helvetica');
+            doc.setFontSize(22);
+            doc.setTextColor(212,175,55);
+            doc.text('BEM INSTALADO PRO', 105, 20, null, null, 'center');
+            doc.setFontSize(12);
+            doc.setTextColor(255,255,255);
+            doc.text(`Cliente: ${cliente.nome}`, 20, 40);
+            doc.text(`Endereço: ${cliente.endereco}, ${cliente.bairro} - ${cliente.cidade}`, 20, 50);
+            doc.text(`Data: ${o.data}`, 20, 60);
+            let y = 80;
+            doc.text('Ambientes:', 20, y);
+            y += 10;
+            o.ambientes.forEach(amb => {
+                doc.text(`• ${amb.nome}: ${amb.altura}m x ${amb.largura}m`, 20, y);
+                y += 8;
+            });
+            y += 5;
+            doc.text(`Rolos: ${o.totalRolos}`, 20, y); y += 8;
+            doc.text(`Instalação: R$ ${o.totalInstalacao.toFixed(2)}`, 20, y); y += 8;
+            if (o.incluirRemocao) doc.text(`Remoção: R$ ${o.totalRemocao.toFixed(2)}`, 20, y); y += 8;
+            doc.setFontSize(14);
+            doc.setTextColor(212,175,55);
+            doc.text(`Total: R$ ${o.totalGeral.toFixed(2)}`, 20, y+10);
+            doc.save(`orcamento_${cliente.nome}.pdf`);
+            mostrarToast('PDF gerado com sucesso!');
+        }
+
+        // ==================== AGENDA ====================
+        let mesAtual = new Date().getMonth();
+        let anoAtual = new Date().getFullYear();
+
+        function carregarAgenda() {
+            const primeiroDia = new Date(anoAtual, mesAtual, 1);
+            const ultimoDia = new Date(anoAtual, mesAtual + 1, 0).getDate();
+            const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+            let html = diasSemana.map(d => `<div style="text-align:center; font-weight:600; color:#D4AF37;">${d}</div>`).join('');
+            
+            const primeiroDiaSemana = primeiroDia.getDay();
+            for (let i = 0; i < primeiroDiaSemana; i++) {
+                html += '<div></div>';
+            }
+            
+            for (let d = 1; d <= ultimoDia; d++) {
+                const dataStr = `${anoAtual}-${String(mesAtual+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const eventosHoje = agendamentos.filter(a => a.data === dataStr && a.instalador === sessao.email).length;
+                html += `<div class="dia" onclick="verDia('${dataStr}')" style="background:#222; padding:0.8rem; border-radius:8px; text-align:center; cursor:pointer;">${d} ${eventosHoje ? `<span style="background:#D4AF37; color:#111; border-radius:50%; width:20px; height:20px; display:inline-block; font-size:0.7rem; line-height:20px; margin-left:5px;">${eventosHoje}</span>` : ''}</div>`;
+            }
+            document.getElementById('calendario').innerHTML = html;
+            document.getElementById('mesAno').innerText = `${primeiroDia.toLocaleString('pt-BR', { month: 'long' })} ${anoAtual}`;
+        }
+
+        function mudarMes(delta) {
+            mesAtual += delta;
+            if (mesAtual < 0) { mesAtual = 11; anoAtual--; }
+            if (mesAtual > 11) { mesAtual = 0; anoAtual++; }
+            carregarAgenda();
+        }
+
+        function verDia(data) {
+            const eventos = agendamentos.filter(a => a.data === data && a.instalador === sessao.email);
+            document.getElementById('eventosDia').style.display = 'block';
+            document.getElementById('dataSelecionada').innerText = `Eventos em ${data}`;
+            if (eventos.length === 0) {
+                document.getElementById('listaEventosDia').innerHTML = '<p>Nenhum agendamento.</p>';
+            } else {
+                let html = '';
+                eventos.forEach(e => {
+                    const cliente = clientes.find(c => c.id === e.clienteId) || { nome: e.clienteNome };
+                    html += `<p>${e.horario} - ${cliente.nome} - ${e.observacoes}</p>`;
+                });
+                document.getElementById('listaEventosDia').innerHTML = html;
+            }
+        }
+
+        // ==================== PERFIL ====================
+        function carregarPerfil() {
+            document.getElementById('perfilNome').value = sessao.nome || '';
+            document.getElementById('perfilEmail').value = sessao.email || '';
+            document.getElementById('perfilTelefone').value = sessao.telefone || '';
+            document.getElementById('perfilValorRolo').value = sessao.valorRoloPadrao || '';
+            document.getElementById('perfilValorRemocao').value = sessao.valorRemocaoPadrao || '';
+            document.getElementById('perfilObs').value = sessao.obsPadrao || '';
+            document.getElementById('perfilCidade').value = sessao.cidade || '';
+            if (sessao.logo) {
+                document.getElementById('logoPreviewImg').src = sessao.logo;
+                document.getElementById('logoPreviewImg').style.display = 'block';
+            }
+        }
+
+        function previewLogo(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('logoPreviewImg').src = e.target.result;
+                    document.getElementById('logoPreviewImg').style.display = 'block';
+                    sessao.logo = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function atualizarPerfil(e) {
+            e.preventDefault();
+            const index = instaladores.findIndex(i => i.email === sessao.email);
+            if (index >= 0) {
+                instaladores[index].nome = document.getElementById('perfilNome').value;
+                instaladores[index].telefone = document.getElementById('perfilTelefone').value;
+                instaladores[index].logo = sessao.logo || '';
+                instaladores[index].valorRoloPadrao = parseFloat(document.getElementById('perfilValorRolo').value) || 45;
+                instaladores[index].valorRemocaoPadrao = parseFloat(document.getElementById('perfilValorRemocao').value) || 20;
+                instaladores[index].obsPadrao = document.getElementById('perfilObs').value;
+                instaladores[index].cidade = document.getElementById('perfilCidade').value;
+                sessao = { ...instaladores[index] };
+                delete sessao.senha;
+                salvarDados();
+                mostrarToast('Perfil atualizado!');
+            }
+        }
+
+        // ==================== INICIALIZAÇÃO ====================
+        window.onload = function() {
+            if (sessao && sessao.assinante) {
+                entrarNoSistema();
+            }
+        };
+    </script>
+</body>
+</html>
